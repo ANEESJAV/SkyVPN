@@ -15,7 +15,7 @@ jobs:
           java-version: 17
       - uses: android-actions/setup-android@v4
       - name: Install SDK, NDK, CMake
-        run: sdkmanager "platforms;android-37" "ndk;30.0.14904198" "cmake;3.22.1"
+        run: sdkmanager "platforms;android-37.0" "ndk;30.0.14904198" "cmake;3.22.1"
       - name: Prepare Sky VPN source (ics-openvpn + overlay)
         run: bash setup.sh build-work
       - name: Build debug APK
