@@ -74,6 +74,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        com.yourvpn.app.ui.applyTheme(
+            when (Prefs.theme) { "Light" -> true; "Dark" -> false; else -> !night }
+        )
         Engine.init(this)
         Repo.init(this)
         picked = Prefs.lastServer?.let { if (it == Sources.WARP_SERVER.id) Sources.WARP_SERVER else null }

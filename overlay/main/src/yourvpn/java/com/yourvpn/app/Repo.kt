@@ -115,13 +115,15 @@ object Repo {
 
     // Sab se acha server: VPN Gate ke top 80 mein se jis ki naapi hui ping sab se kam, warna top score, warna VPNBook, warna WARP
     fun best(cc: String? = null): Server {
+        if (Prefs.protocol == "WireGuard") return Sources.WARP_SERVER
         val list = state.value.servers
         val top = list.filter { it.source == Source.VPNGATE && it.live != -2 && (cc == null || it.cc == cc) }
             .sortedByDescending { it.score }.take(80)
         val fast = top.filter { it.live > 0 }.minByOrNull { it.live }
         return fast ?: top.firstOrNull()
             ?: list.filter { it.source == Source.VPNBOOK && it.live != -2 && (cc == null || it.cc == cc) }.minByOrNull { rank(it) }
-            ?: Sources.WARP_SERVER
+            ?: if (Prefs.protocol == "OpenVPN") list.firstOrNull { it.kind == Kind.OPENVPN } ?: Sources.WARP_SERVER
+               else Sources.WARP_SERVER
     }
 
     // Smart connect ke liye usi mulk ke agle server, jinhon ne jawab diya woh pehle

@@ -110,7 +110,13 @@ object Engine : VpnStatus.StateListener, VpnStatus.ByteCountListener {
             when (server.kind) {
                 Kind.WIREGUARD -> {
                     stopOpenVpn()
-                    val cfg = Config.parse(BufferedReader(StringReader(config)))
+                    val (dns1, dns2) = dnsPair()
+                    var wgConf = config.replace(Regex("(?im)^DNS =.*$"), "DNS = $dns1, $dns2")
+                    val split = splitPackages()
+                    if (split.isNotEmpty()) {
+                        wgConf = wgConf.replace("[Interface]", "[Interface]\nExcludedApplications = " + split.joinToString(", "))
+                    }
+                    val cfg = Config.parse(BufferedReader(StringReader(wgConf)))
                     wgBackend.setState(wgTunnel, Tunnel.State.UP, cfg)
                     if (my != token || userStop) { stopWireGuard(); return }
                     onConnected(server)
@@ -123,6 +129,13 @@ object Engine : VpnStatus.StateListener, VpnStatus.ByteCountListener {
                     profile.mName = "Sky VPN · ${server.country}"
                     if (!server.user.isNullOrEmpty()) profile.mUsername = server.user
                     if (!server.pass.isNullOrEmpty()) profile.mPassword = server.pass
+                    val (dns1, dns2) = dnsPair()
+                    profile.mOverrideDNS = true; profile.mDNS1 = dns1; profile.mDNS2 = dns2
+                    val split = splitPackages()
+                    if (split.isNotEmpty()) {
+                        profile.mAllowedAppsVpn = java.util.HashSet(split)
+                        profile.mAllowedAppsVpnAreDisallowed = true
+                    }
                     val pm = ProfileManager.getInstance(app)
                     pm.addProfile(profile)
                     ProfileManager.saveProfile(app, profile)
@@ -172,6 +185,7 @@ object Engine : VpnStatus.StateListener, VpnStatus.ByteCountListener {
     }
 
     private fun onConnected(server: Server) {
+        capAlerted = false
         timeoutJob?.cancel()
         ui.update {
             it.copy(phase = Phase.ON, server = server, message = "Protected", since = System.currentTimeMillis(), ip = "")
@@ -225,6 +239,15 @@ object Engine : VpnStatus.StateListener, VpnStatus.ByteCountListener {
         val up = if (lastAt == 0L) 0 else ((out - lastOut).coerceAtLeast(0) * 1000 / dt)
         lastIn = `in`; lastOut = out; lastAt = now
         ui.update { it.copy(downBps = down, upBps = up, downTotal = `in`, upTotal = out) }
+        checkCap(`in` + out)
+    }
+
+    private var     private fun checkCap(total: Long) {
+        val cap = Prefs.dataCapMb
+        if (cap > 0 && !capAlerted && total > cap * 1024L * 1024L) {
+            capAlerted = true
+            ui.update { it.copy(message = "Data cap reached: $cap MB used this session") }
+        }
     }
 
     // ---------------- WireGuard ki raftaar ----------------

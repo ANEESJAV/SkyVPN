@@ -39,8 +39,8 @@ patch("main/build.gradle.kts", [
         '            dimension = "implementation"\n'
         '            applicationId = "com.yourvpn.app"\n'
         '            minSdk = 24\n'
-        '            versionCode = 4\n'
-        '            versionName = "1.3"\n'
+        '            versionCode = 5\n'
+        '            versionName = "1.4"\n'
         '        }',
     ),
     # SWIG sirf ui flavor ke liye (Sky VPN OpenVPN 2 istemal karti hai, OpenVPN 3 nahi)

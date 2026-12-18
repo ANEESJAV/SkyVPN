@@ -90,4 +90,43 @@ object Prefs {
     var smart: Boolean
         get() = p.getBoolean("smart", true)
         set(v) { p.edit().putBoolean("smart", v).apply() }
+    var dns: String
+        get() = p.getString("dns", "Cloudflare 1.1.1.1") ?: "Cloudflare 1.1.1.1"
+        set(v) { p.edit().putString("dns", v).apply() }
+    var protocol: String
+        get() = p.getString("protocol", "Auto") ?: "Auto"
+        set(v) { p.edit().putString("protocol", v).apply() }
+    var dataCapMb: Int
+        get() = p.getInt("cap", 0)
+        set(v) { p.edit().putInt("cap", v).apply() }
+    var splitApps: Set<String>
+        get() = p.getStringSet("split", emptySet()) ?: emptySet()
+        set(v) { p.edit().putStringSet("split", v).apply() }
+    var theme: String
+        get() = p.getString("theme", "Auto") ?: "Auto"
+        set(v) { p.edit().putString("theme", v).apply() }
+}
+
+// Split tunneling: ye apps VPN se bahar rahengi jab switch on ho
+val SPLIT_APPS: List<Pair<String, List<String>>> = listOf(
+    "WhatsApp" to listOf("com.whatsapp", "com.whatsapp.w4b"),
+    "Bank app" to listOf(
+        "com.alrajhibank.newapp", "sa.com.alrajhi", "com.alahli.mobile", "com.snb.mobile",
+        "com.riyadbank.mobile", "com.alinma.mobile", "com.bankalbilad.mobile", "com.sabb.mobile",
+        "com.meem.mobile", "com.stcpay.app", "com.urpay.app",
+    ),
+    "YouTube" to listOf("com.google.android.youtube"),
+    "Chrome" to listOf("com.android.chrome"),
+    "Play Store" to listOf("com.android.vending"),
+    "TikTok" to listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill"),
+)
+
+fun splitPackages(): Set<String> =
+    SPLIT_APPS.filter { it.first in Prefs.splitApps }.flatMap { it.second }.toSet()
+
+fun dnsPair(): Pair<String, String> = when (Prefs.dns) {
+    "Google 8.8.8.8" -> "8.8.8.8" to "8.8.4.4"
+    "AdGuard" -> "94.140.14.14" to "94.140.15.15"
+    "Quad9" -> "9.9.9.9" to "149.112.112.112"
+    else -> "1.1.1.1" to "1.0.0.1"
 }

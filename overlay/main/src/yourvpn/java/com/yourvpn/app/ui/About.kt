@@ -28,12 +28,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yourvpn.app.Prefs
+import com.yourvpn.app.SPLIT_APPS
 
 // Settings + Sky VPN ke baare mein.
 @Composable
 fun AboutScreen(version: String, onBack: () -> Unit, open: (String) -> Unit, openVpnSettings: () -> Unit) {
     var auto by remember { mutableStateOf(Prefs.autoConnect) }
     var smart by remember { mutableStateOf(Prefs.smart) }
+    var dns by remember { mutableStateOf(Prefs.dns) }
+    var proto by remember { mutableStateOf(Prefs.protocol) }
+    var cap by remember { mutableStateOf(Prefs.dataCapMb) }
+    var theme by remember { mutableStateOf(Prefs.theme) }
+    var split by remember { mutableStateOf(Prefs.splitApps) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -78,6 +84,49 @@ fun AboutScreen(version: String, onBack: () -> Unit, open: (String) -> Unit, ope
         LinkRow(I.LOCK, C.gold2, "Always-on and kill switch", "Android VPN settings: keep Sky VPN always on, block traffic if it drops") {
             openVpnSettings()
         }
+
+        Spacer(Modifier.height(20.dp))
+        Text("Connection", color = C.mute, fontSize = 12.sp, fontWeight = FontWeight.Black)
+        Spacer(Modifier.height(8.dp))
+        ChoiceRow("DNS", dns) {
+            val opts = listOf("Cloudflare 1.1.1.1", "Google 8.8.8.8", "AdGuard", "Quad9")
+            dns = opts[(opts.indexOf(dns) + 1) % opts.size]; Prefs.dns = dns
+        }
+        Spacer(Modifier.height(10.dp))
+        ChoiceRow("Protocol", proto) {
+            val opts = listOf("Auto", "OpenVPN", "WireGuard")
+            proto = opts[(opts.indexOf(proto) + 1) % opts.size]; Prefs.protocol = proto
+        }
+        Spacer(Modifier.height(10.dp))
+        ChoiceRow("Data cap alert", if (cap == 0) "Off" else "$cap MB") {
+            val opts = listOf(0, 100, 500, 1000, 5000)
+            cap = opts[(opts.indexOf(cap) + 1) % opts.size]; Prefs.dataCapMb = cap
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text("Split tunneling", color = C.mute, fontSize = 12.sp, fontWeight = FontWeight.Black)
+        Spacer(Modifier.height(4.dp))
+        Text("Apps switched on skip the VPN and use your normal connection.",
+            color = C.mute, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        SPLIT_APPS.forEach { (name, _) ->
+            ToggleRow(name, if (name in split) "Skips the VPN" else "Uses the VPN", name in split) { on ->
+                split = if (on) split + name else split - name
+                Prefs.splitApps = split
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Text("Appearance", color = C.mute, fontSize = 12.sp, fontWeight = FontWeight.Black)
+        Spacer(Modifier.height(8.dp))
+        ChoiceRow("Theme", theme) {
+            val opts = listOf("Auto", "Dark", "Light")
+            theme = opts[(opts.indexOf(theme) + 1) % opts.size]; Prefs.theme = theme
+        }
+        Text("Theme changes apply when you reopen the app.",
+            color = C.mute, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 6.dp))
 
         Spacer(Modifier.height(20.dp))
         Text("Free sources inside", color = C.mute, fontSize = 12.sp, fontWeight = FontWeight.Black)
@@ -125,6 +174,17 @@ fun AboutScreen(version: String, onBack: () -> Unit, open: (String) -> Unit, ope
             color = C.dim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
         )
+    }
+}
+
+@Composable
+private fun ChoiceRow(title: String, value: String, onTap: () -> Unit) {
+    Slab(Modifier.fillMaxWidth(), radius = 16.dp, depth = 4.dp, onClick = onTap) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = C.ink, fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            Text(value, color = C.gold2, fontSize = 14.sp, fontWeight = FontWeight.Black)
+            Text("  \u25BE", color = C.mute, fontSize = 14.sp, fontWeight = FontWeight.Black)
+        }
     }
 }
 
