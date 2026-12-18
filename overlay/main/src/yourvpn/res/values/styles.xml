@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ics-openvpn ke core hisse in naamon ko dhoondte hain -->
+    <style name="blinkt.baseTheme" parent="android:Theme.DeviceDefault.Light" />
+    <style name="blinkt.dialog" parent="android:Theme.DeviceDefault.Light.Dialog" />
+    <style name="Theme.CreateShortCut" parent="android:Theme.DeviceDefault.DialogWhenLarge" />
+    <style name="blinkt" parent="blinkt.baseTheme" />
+
+    <!-- Sky VPN ka apna gehra theme -->
+    <style name="Theme.SkyVPN" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">#070B14</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

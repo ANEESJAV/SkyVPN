@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sky VPN: sunehri dhaal, beech mein Y -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFB21E"
+        android:pathData="M54,14 L84,26 C84,56 72,78 54,94 C36,78 24,56 24,26 Z" />
+    <path
+        android:strokeColor="#2A1A00"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M38,34 L54,52 L70,34 M54,52 L54,74" />
+</vector>
