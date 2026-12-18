@@ -88,4 +88,13 @@ patch("main/src/main/cpp/CMakeLists.txt", [
     ),
 ])
 
+
+# ---------- gradle.properties: D8 dex merge ke liye zyada heap ----------
+# Run #3 mergeExtDex par OutOfMemoryError se fail hua tha (default heap chhota tha)
+gp = ROOT / "gradle.properties"
+gp_text = gp.read_text() if gp.exists() else ""
+if "org.gradle.jvmargs" not in gp_text:
+    gp.write_text(gp_text.rstrip() + "\norg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\norg.gradle.parallel=false\n")
+    print("patched gradle.properties (heap 6g)")
+
 print("All Sky VPN patches applied.")
