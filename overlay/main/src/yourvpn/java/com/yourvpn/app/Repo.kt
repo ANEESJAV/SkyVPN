@@ -38,8 +38,18 @@ object Repo {
         if (state.value.loading) return
         state.update { it.copy(loading = true) }
         scope.launch {
+            // Pehle save ki hui list foran dikhao, phir purani ho to peeche se taza lao
+            val stale = force ||
+                Sources.gateCacheAgeMs(app) > 6 * 60 * 60_000L ||
+                Sources.bookCacheAgeMs(app) > 24 * 60 * 60_000L
+            load(force = false)
+            if (stale) load(force = true)
+        }
+    }
+
+    private suspend fun load(force: Boolean) = coroutineScope {
             val gate = async { runCatching { Sources.vpnGate(app, force) } }
-            val book = async { runCatching { Sources.vpnBook() } }
+            val book = async { runCatching { Sources.vpnBook(app, force) } }
             val extra = async { runCatching { Sources.extraLists() } }
             val mine = runCatching { Sources.mine(app) }
             val errs = HashMap<Source, String>()
@@ -56,7 +66,6 @@ object Repo {
             // ab asli ping
             val pings = runCatching { pingAll(state.value.servers) }.getOrDefault(emptyMap())
             if (pings.isNotEmpty()) publish(state.value.servers.map { s -> pings[s.id]?.let { s.copy(live = it) } ?: s }, errs)
-        }
     }
 
     private fun publish(list: List<Server>, errs: Map<Source, String>) {

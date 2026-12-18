@@ -36,10 +36,14 @@ object Sources {
     // ---------------- VPN Gate (University of Tsukuba, Japan) ----------------
     // Duniya bhar ke volunteers ke OpenVPN servers. List ek CSV hai jis mein har server ki config base64 mein.
     // Pehle https, na chale to http. Dono na chalen to purani cache.
+    fun gateCacheAgeMs(ctx: Context): Long {
+        val cache = File(ctx.filesDir, "vpngate.csv")
+        return if (cache.exists()) System.currentTimeMillis() - cache.lastModified() else Long.MAX_VALUE
+    }
+
     fun vpnGate(ctx: Context, force: Boolean = false): List<Server> {
         val cache = File(ctx.filesDir, "vpngate.csv")
-        val fresh = cache.exists() && System.currentTimeMillis() - cache.lastModified() < 45 * 60_000
-        val csv = if (fresh && !force) cache.readText() else {
+        val csv = if (cache.exists() && !force) cache.readText() else {
             var got: String? = null
             for (u in listOf(
                 "https://www.vpngate.net/api/iphone/",
@@ -133,12 +137,29 @@ object Sources {
         "de" to ("Germany" to "DE"), "fr" to ("France" to "FR"), "pl" to ("Poland" to "PL"),
     )
 
-    fun vpnBook(): List<Server> {
+    fun bookCacheAgeMs(ctx: Context): Long {
+        val cache = File(ctx.filesDir, "vpnbook.txt")
+        return if (cache.exists()) System.currentTimeMillis() - cache.lastModified() else Long.MAX_VALUE
+    }
+
+    fun vpnBook(ctx: Context, force: Boolean = false): List<Server> {
+        val cache = File(ctx.filesDir, "vpnbook.txt")
+        if (cache.exists() && !force) {
+            val lines = cache.readLines()
+            val pass = lines.firstOrNull().orEmpty()
+            val hosts = lines.drop(1).filter { it.isNotBlank() }
+            if (pass.isNotEmpty() && hosts.isNotEmpty()) return bookServers(hosts, pass)
+        }
         val page = http("https://www.vpnbook.com/freevpn/openvpn")
         val pass = Regex("Password:\\s*([A-Za-z0-9]{4,20})").findAll(page).map { it.groupValues[1] }
             .firstOrNull { it.lowercase() != "password" } ?: throw RuntimeException("VPNBook password not found")
         val hosts = Regex("\\b([a-z]{2})(\\d{1,4})\\.vpnbook\\.com").findAll(page)
             .map { it.value }.distinct().toList()
+        if (hosts.isNotEmpty()) cache.writeText(pass + "\n" + hosts.joinToString("\n"))
+        return bookServers(hosts, pass)
+    }
+
+    private fun bookServers(hosts: List<String>, pass: String): List<Server> {
         return hosts.mapNotNull { h ->
             val pre = h.take(2)
             val (country, cc) = VB_COUNTRY[pre] ?: return@mapNotNull null
