@@ -41,7 +41,14 @@ object Sources {
         val fresh = cache.exists() && System.currentTimeMillis() - cache.lastModified() < 45 * 60_000
         val csv = if (fresh && !force) cache.readText() else {
             var got: String? = null
-            for (u in listOf("https://www.vpngate.net/api/iphone/", "http://www.vpngate.net/api/iphone/")) {
+            for (u in listOf(
+                "https://www.vpngate.net/api/iphone/",
+                // Mirror list (har ghante update hoti hai) — jahan vpngate.net band ho wahan ye chalti hai
+                "https://cdn.jsdelivr.net/gh/GeorgeXie2333/vpngate-list-mirror@latest/data/vpngate.csv",
+                "https://fastly.jsdelivr.net/gh/GeorgeXie2333/vpngate-list-mirror@latest/data/vpngate.csv",
+                "https://raw.githubusercontent.com/GeorgeXie2333/vpngate-list-mirror/main/data/vpngate.csv",
+                "http://www.vpngate.net/api/iphone/",
+            )) {
                 try {
                     val r = http(u, timeout = 30000)
                     if (r.length > 1000) { got = r; break }
