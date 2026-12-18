@@ -264,48 +264,11 @@ fun Logo(size: Dp = 40.dp) {
     }
 }
 
-// ---------------- Anees ka card (Eagle Clips jaisa) ----------------
-const val CHANNEL = "https://www.youtube.com" // TODO: apna channel link yahan daalo
-
 @Composable
-fun ChannelCard(open: (String) -> Unit) {
-    val inf = rememberInfiniteTransition(label = "ch")
-    val spin by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "r")
-    Slab(Modifier.fillMaxWidth(), top = Color(0xFF2A1416), bottom = Color(0xFF1A0E12), edge = Color(0xFF0E0608), border = Color(0xFF4A2326), onClick = { open(CHANNEL) }) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        drawCircle(C.s3, style = Stroke(3.dp.toPx()))
-                        drawArc(Brush.sweepGradient(listOf(C.gold1, C.yt, C.gold2)), spin, 260f, false, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
-                    }
-                    Image(painterResource(R.drawable.shahg), "Anees", Modifier.size(48.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-                    Box(Modifier.align(Alignment.BottomEnd).size(20.dp).clip(CircleShape).background(C.yt).border(2.dp, Color(0xFF1A0E12), CircleShape), contentAlignment = Alignment.Center) {
-                        Ico(I.PLAY, Color.White, 9.dp)
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Anees on YouTube", color = C.ink, fontSize = 16.sp, fontWeight = FontWeight.Black)
-                    Text("Free videos on AI tools, apps and ways to earn online", color = C.mute, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Slab(Modifier.fillMaxWidth(), top = Color(0xFFFF4545), bottom = C.yt, edge = C.ytEdge, border = Color.Transparent, radius = 14.dp, depth = 4.dp, onClick = { open(CHANNEL) }) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Ico(I.PLAY, Color.White, 14.dp); Spacer(Modifier.width(8.dp))
-                    Text("Subscribe, it is free", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.5.sp)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun MadeBy(open: (String) -> Unit) {
+fun MadeBy() {
     Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(
-            Modifier.clip(RoundedCornerShape(30.dp)).background(C.s1).border(1.dp, C.line, RoundedCornerShape(30.dp)).clickable { open(CHANNEL) }.padding(horizontal = 12.dp, vertical = 7.dp),
+            Modifier.clip(RoundedCornerShape(30.dp)).background(C.s1).border(1.dp, C.line, RoundedCornerShape(30.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Image(painterResource(R.drawable.shahg), null, Modifier.size(22.dp).clip(CircleShape), contentScale = ContentScale.Crop)

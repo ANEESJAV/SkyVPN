@@ -83,15 +83,15 @@ fun AboutScreen(version: String, onBack: () -> Unit, open: (String) -> Unit, ope
         Text("Free sources inside", color = C.mute, fontSize = 12.sp, fontWeight = FontWeight.Black)
         Spacer(Modifier.height(8.dp))
         LinkRow(I.GLOBE, C.blue2, "VPN Gate", "Volunteer OpenVPN servers in many countries, run by the University of Tsukuba, Japan") {
-            open("https://www.vpngate.net/en/")
+            
         }
         Spacer(Modifier.height(10.dp))
         LinkRow(I.GLOBE, C.cyan, "VPNBook", "Free OpenVPN servers in the US, Canada, UK, Germany, France and Poland") {
-            open("https://www.vpnbook.com/freevpn/openvpn")
+            
         }
         Spacer(Modifier.height(10.dp))
         LinkRow(I.BOLT, C.gold2, "Cloudflare WARP", "Cloudflare's free WireGuard tunnel on the nearest location") {
-            open("https://one.one.one.one/")
+            
         }
         Spacer(Modifier.height(10.dp))
         Slab(Modifier.fillMaxWidth(), radius = 16.dp, depth = 4.dp) {
@@ -119,8 +119,7 @@ fun AboutScreen(version: String, onBack: () -> Unit, open: (String) -> Unit, ope
         }
 
         Spacer(Modifier.height(18.dp))
-        ChannelCard(open)
-        MadeBy(open)
+        MadeBy()
         Text(
             "Built on OpenVPN for Android (ics-openvpn) by Arne Schwabe, GPL v2. WireGuard library Apache 2.0.",
             color = C.dim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,

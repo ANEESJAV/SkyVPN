@@ -179,8 +179,7 @@ fun HomeScreen(
         }
 
         Spacer(Modifier.height(18.dp))
-        ChannelCard(open)
-        MadeBy(open)
+        MadeBy()
         Spacer(Modifier.height(10.dp))
     }
 }

@@ -145,7 +145,7 @@ object Engine : VpnStatus.StateListener, VpnStatus.ByteCountListener {
     private fun armTimeout(my: Int, server: Server) {
         timeoutJob?.cancel()
         timeoutJob = scope.launch {
-            delay(25_000)
+            delay(18_000)
             if (my != token || userStop) return@launch
             if (ui.value.phase == Phase.CONNECTING) {
                 if (Prefs.smart && attempts < 3 && queue.isNotEmpty()) {
@@ -204,7 +204,12 @@ object Engine : VpnStatus.StateListener, VpnStatus.ByteCountListener {
                     statsJob?.cancel(); activeKind = null
                     ui.value = VpnUi(message = "Disconnected")
                 }
-            else -> { /* connecting wali haalatein: intezaar */ }
+            else -> {
+                // Connecting ke doran asli haalat dikhao taake pata chale kahan atka hai
+                if (ui.value.phase == Phase.CONNECTING && !logmessage.isNullOrBlank()) {
+                    ui.update { it.copy(message = logmessage.take(90)) }
+                }
+            }
         }
     }
 
