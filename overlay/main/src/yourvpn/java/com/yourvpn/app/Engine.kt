@@ -242,7 +242,8 @@ object Engine : VpnStatus.StateListener, VpnStatus.ByteCountListener {
         checkCap(`in` + out)
     }
 
-    private var     private fun checkCap(total: Long) {
+    private var capAlerted = false
+    private fun checkCap(total: Long) {
         val cap = Prefs.dataCapMb
         if (cap > 0 && !capAlerted && total > cap * 1024L * 1024L) {
             capAlerted = true
